@@ -63,7 +63,8 @@ plants <- read_csv(
 # ---- Plot 1: the acidity each crop wants ---------------------------------------------
 p1_dat <- plants |>
   mutate(common_name = fct_reorder(str_trunc(common_name, 26), ph_mid)) |>
-  filter(dense_rank(desc(ph_mid)) <= 20 | dense_rank(ph_mid) <= 20)
+  filter(common_name %in% c(head(unique(common_name[order(-ph_mid)]), 20),
+                            head(unique(common_name[order( ph_mid)]), 20)))
 
 p1 <- ggplot(p1_dat, aes(y = common_name)) +
   geom_segment(aes(x = preferred_ph_lower, xend = preferred_ph_upper,
@@ -85,7 +86,7 @@ ggsave("plot1.png", p1, width = 9.4, height = 7.4, dpi = 300, bg = "white")
 # ---- Plot 2: sun, water and hardiness ---------------------------------------------------
 p2_dat <- plants |>
   filter(!is.na(sunlight), !is.na(water)) |>
-  mutate(sunlight = fct_lump_n(sunlight, 3, other_level = "Other"),
+  mutate(sunlight = fct_lump_n(sunlight, 3, other_level = "Other", ties.method = "first"),
          water = factor(water, c("Very low", "Low", "Medium", "High",
                                  "Very high"))) |>
   filter(!is.na(water)) |>
@@ -134,20 +135,24 @@ p4_dat <- plants |>
   mutate(germ = suppressWarnings(as.numeric(str_extract(days_germination, "^\\d+"))),
          harvest = suppressWarnings(as.numeric(str_extract(days_harvest, "^\\d+")))) |>
   filter(!is.na(germ), !is.na(harvest))
+p4_lab <- p4_dat |>
+  filter(rank(-germ,    ties.method = "first") <= 4 |
+         rank(-harvest, ties.method = "first") <= 5 |
+         rank( harvest, ties.method = "first") <= 4)
 
 p4 <- ggplot(p4_dat, aes(germ, harvest)) +
   geom_smooth(method = "lm", formula = y ~ x, colour = "grey35", fill = "grey88",
               linewidth = 0.8) +
   geom_point(aes(colour = cultivation), size = 3, alpha = 0.85) +
-  geom_text_repel(aes(label = str_trunc(common_name, 22)), size = 2.8,
-                  colour = "grey20", bg.color = "white", bg.r = 0.12,
-                  box.padding = 0.5, force = 6, seed = 3, max.overlaps = 22,
-                  segment.colour = "grey65") +
+  geom_text_repel(data = p4_lab, aes(label = str_trunc(common_name, 32)),
+                  size = 3.1, colour = "grey20", bg.color = "white", bg.r = 0.14,
+                  box.padding = 0.6, force = 12, seed = 3, max.overlaps = Inf,
+                  min.segment.length = 0.1, segment.colour = "grey65") +
   scale_colour_viridis_d(option = "turbo", end = 0.92, name = NULL) +
   guides(colour = guide_legend(nrow = 2)) +
   labs(
     title    = "From seed to plate",
-    subtitle = "Days to germinate against days to harvest, where both are recorded",
+    subtitle = "Days to germinate against days to harvest;\nonly the slowest and quickest crops are named",
     x = "Days to germination", y = "Days to harvest", caption = src
   )
 
@@ -156,7 +161,7 @@ ggsave("plot4.png", p4, width = 9.6, height = 6.4, dpi = 300, bg = "white")
 # ---- Plot 5: the hungriest crops -----------------------------------------------------------
 p5_dat <- plants |>
   filter(!is.na(nutrients)) |>
-  mutate(nutrients = fct_lump_n(nutrients, 3, other_level = "Other")) |>
+  mutate(nutrients = fct_lump_n(nutrients, 3, other_level = "Other", ties.method = "first")) |>
   count(cultivation, nutrients) |>
   mutate(share = n / sum(n), total = sum(n), .by = cultivation) |>
   filter(total >= 4) |>

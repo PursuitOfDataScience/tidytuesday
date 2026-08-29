@@ -128,7 +128,7 @@ p4_dat <- countries |>
   mutate(decade = 10 * (Year %/% 10)) |>
   summarise(n = sum(num_objects), .by = c(Entity, decade)) |>
   mutate(total = sum(n), .by = Entity) |>
-  filter(dense_rank(desc(total)) <= 18)
+  filter(Entity %in% head(unique(Entity[order(-total)]), 18))
 
 p4 <- ggplot(p4_dat, aes(factor(decade), fct_reorder(Entity, total), fill = n)) +
   geom_tile(colour = night, linewidth = 0.7) +

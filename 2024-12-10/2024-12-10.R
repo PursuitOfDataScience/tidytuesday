@@ -165,7 +165,7 @@ p5_dat <- parf |>
   unnest(accord) |>
   mutate(accord = str_squish(accord)) |>
   filter(accord != "") |>
-  mutate(accord = fct_lump_n(accord, 10, other_level = "Other accords")) |>
+  mutate(accord = fct_lump_n(accord, 10, other_level = "Other accords", ties.method = "first")) |>
   count(decade, accord) |>
   mutate(share = n / sum(n), .by = decade)
 

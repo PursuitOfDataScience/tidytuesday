@@ -148,7 +148,7 @@ p5_dat <- movies |>
   mutate(decade = 10 * (year %/% 10)) |>
   select(tconst, decade) |>
   inner_join(mgenre, by = "tconst") |>
-  mutate(genres = fct_lump_n(genres, 8, other_level = "Other genres")) |>
+  mutate(genres = fct_lump_n(genres, 8, other_level = "Other genres", ties.method = "first")) |>
   count(decade, genres) |>
   mutate(share = n / sum(n), .by = decade)
 

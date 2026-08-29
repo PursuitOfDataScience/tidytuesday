@@ -155,7 +155,7 @@ ggsave("plot4.png", p4, width = 9.4, height = 6.2, dpi = 300, bg = "white")
 p5_dat <- nsf |>
   mutate(remaining = as.numeric(nsf_expected_end_date - termination_letter_date) / 365.25,
          directorate_abbrev = fct_lump_n(directorate_abbrev, 6,
-                                         other_level = "Other")) |>
+                                         other_level = "Other", ties.method = "first")) |>
   filter(!is.na(remaining), remaining > -0.2, remaining < 6)
 
 p5 <- ggplot(p5_dat, aes(remaining, fct_reorder(directorate_abbrev, remaining,

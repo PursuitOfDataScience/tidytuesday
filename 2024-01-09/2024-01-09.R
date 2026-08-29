@@ -111,7 +111,7 @@ ggsave("plot2.png", p2, width = 9.4, height = 5.6, dpi = 300, bg = "white")
 # ---- Plot 3: the league stops being Canadian ---------------------------------
 p3_dat <- rosters |>
   mutate(start = season %/% 10000,
-         country = fct_lump_n(birth_country, 7, other_level = "Elsewhere")) |>
+         country = fct_lump_n(birth_country, 7, other_level = "Elsewhere", ties.method = "first")) |>
   count(start, country) |>
   mutate(share = n / sum(n), .by = start) |>
   mutate(country = fct_reorder(country, share, .fun = last))

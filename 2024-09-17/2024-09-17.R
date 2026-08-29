@@ -131,7 +131,7 @@ ggsave("plot3.png", p3, width = 9, height = 6.4, dpi = 300, bg = "white")
 # ---- Plot 4: the play as a strip ----------------------------------------------
 p4_dat <- plays |>
   filter(!is.na(line_number)) |>
-  mutate(top = fct_lump_n(character, 6, w = words, other_level = "Everyone else"),
+  mutate(top = fct_lump_n(character, 6, w = words, other_level = "Everyone else", ties.method = "first"),
          .by = play) |>
   mutate(pos = line_number / max(line_number), .by = play)
 

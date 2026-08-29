@@ -171,7 +171,7 @@ p5_dat <- films |>
   filter(!director %in% c("TBA", "Unknown")) |>
   count(director, category) |>
   mutate(total = sum(n), .by = director) |>
-  filter(dense_rank(desc(total)) <= 18) |>
+  filter(director %in% head(unique(director[order(-total)]), 18)) |>
   mutate(director = fct_reorder(str_trunc(director, 28), total))
 
 p5 <- ggplot(p5_dat, aes(n, director, fill = category)) +

@@ -59,6 +59,7 @@ txt     <- read_csv(paste0(base, "christmas_novel_text.csv"),    show_col_types 
 
 books <- novels |>
   distinct(gutenberg_id, .keep_all = TRUE) |>
+  mutate(title = str_squish(str_replace_all(title, "[\r\n]+", " "))) |>
   left_join(authors, by = "gutenberg_author_id") |>
   left_join(summarise(txt, words = sum(words), lines = n(), .by = gutenberg_id),
             by = "gutenberg_id")
@@ -78,9 +79,9 @@ p1 <- books |>
     x = "Words", y = NULL, caption = src
   ) +
   theme_tt(grid = "x") +
-  theme(axis.text.y = element_text(size = rel(0.66)))
+  theme(axis.text.y = element_text(size = rel(0.78)))
 
-ggsave("plot1.png", p1, width = 9.4, height = 8, dpi = 300, bg = "white")
+ggsave("plot1.png", p1, width = 9.4, height = 11.2, dpi = 300, bg = "white")
 
 # ---- Plot 2: the Christmas vocabulary -----------------------------------------------
 stop_words <- c("the", "and", "of", "to", "a", "in", "i", "he", "it", "was",

@@ -124,7 +124,7 @@ ggsave("plot2.png", p2, width = 9.4, height = 6.6, dpi = 300, bg = "white")
 p3 <- tar |>
   filter(year >= 1990, year <= 2026) |>
   count(year, agreement) |>
-  mutate(agreement = fct_lump_n(agreement, 9, w = n, other_level = "Other agreements")) |>
+  mutate(agreement = fct_lump_n(agreement, 9, w = n, other_level = "Other agreements", ties.method = "first")) |>
   summarise(n = sum(n), .by = c(year, agreement)) |>
   ggplot(aes(year, n, fill = fct_reorder(agreement, n, sum))) +
   geom_col(width = 0.9) +

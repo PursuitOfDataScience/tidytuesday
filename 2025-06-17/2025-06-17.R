@@ -60,10 +60,12 @@ origins <- read_csv(paste0(base, "api_origins.csv"),     show_col_types = FALSE)
 apis <- apis |> mutate(added_d = as_date(added), updated_d = as_date(updated))
 
 # ---- Plot 1: the directory fills up ---------------------------------------------
-p1 <- apis |>
+p1_dat <- apis |>
+  count(added_d, name = "added") |>
   arrange(added_d) |>
-  mutate(n = row_number()) |>
-  ggplot(aes(added_d, n)) +
+  mutate(n = cumsum(added))
+
+p1 <- ggplot(p1_dat, aes(added_d, n)) +
   geom_area(fill = jade, alpha = 0.16) +
   geom_step(colour = jade, linewidth = 1.1) +
   scale_x_date(date_breaks = "2 years", date_labels = "%Y") +

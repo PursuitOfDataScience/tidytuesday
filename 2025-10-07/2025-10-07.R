@@ -158,6 +158,7 @@ ggsave("plot4.png", p4, width = 9.6, height = 6, dpi = 300, bg = "white")
 
 # ---- Plot 5: the arenas ------------------------------------------------------------
 p5_dat <- el |>
+  distinct(Arena, city, capacity) |>
   mutate(Arena = fct_reorder(paste0(Arena, " (", city, ")"), capacity))
 
 p5 <- ggplot(p5_dat, aes(capacity, Arena, fill = capacity)) +

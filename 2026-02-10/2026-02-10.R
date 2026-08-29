@@ -111,7 +111,7 @@ p3 <- ggplot(p3_dat, aes(n, venue_name, fill = discipline_name)) +
   geom_col(width = 0.72) +
   scale_fill_viridis_d(option = "turbo", end = 0.96, name = NULL) +
   scale_x_continuous(expand = expansion(c(0, 0.05))) +
-  guides(fill = guide_legend(nrow = 4)) +
+  guides(fill = guide_legend(nrow = 6)) +
   labs(
     title    = "Which venue hosts what",
     subtitle = "Sessions per venue",
@@ -119,7 +119,7 @@ p3 <- ggplot(p3_dat, aes(n, venue_name, fill = discipline_name)) +
   ) +
   theme_tt(grid = "x")
 
-ggsave("plot3.png", p3, width = 9.8, height = 7, dpi = 300, bg = "white")
+ggsave("plot3.png", p3, width = 9.8, height = 7.6, dpi = 300, bg = "white")
 
 # ---- Plot 4: how long a session runs -------------------------------------------------
 p4_dat <- sched |>

@@ -127,7 +127,7 @@ p4_dat <- em |>
   mutate(decade = 10 * (year %/% 10)) |>
   summarise(mt = sum(total_emissions_MtCO2e), .by = c(parent_entity, decade)) |>
   mutate(total = sum(mt), .by = parent_entity) |>
-  filter(dense_rank(desc(total)) <= 22)
+  filter(parent_entity %in% head(unique(parent_entity[order(-total)]), 22))
 
 p4 <- ggplot(p4_dat, aes(factor(decade), fct_reorder(parent_entity, total), fill = mt)) +
   geom_tile(colour = "white", linewidth = 0.6) +

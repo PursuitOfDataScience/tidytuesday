@@ -125,7 +125,7 @@ p3 <- ggplot(p3_dat, aes(calories, country)) +
   ) +
   theme_tt(grid = "x")
 
-ggsave("plot3.png", p3, width = 9.2, height = 7, dpi = 300, bg = "white")
+ggsave("plot3.png", p3, width = 9.2, height = 8.6, dpi = 300, bg = "white")
 
 # ---- Plot 4: are slow recipes better? -------------------------------------------------
 p4_dat <- recipes |>

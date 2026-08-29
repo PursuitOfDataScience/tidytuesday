@@ -60,7 +60,7 @@ wrecks <- read_csv(
 # ---- Plot 1: seven centuries of wrecks ---------------------------------------------
 p1 <- wrecks |>
   filter(!is.na(year), year >= 1700, year <= 2017) |>
-  mutate(cls = fct_lump_n(classification, 7, other_level = "Other or unknown")) |>
+  mutate(cls = fct_lump_n(classification, 7, other_level = "Other or unknown", ties.method = "first")) |>
   count(decade = 10 * (year %/% 10), cls) |>
   ggplot(aes(decade, n, fill = fct_reorder(cls, n, sum))) +
   geom_col(width = 9) +
@@ -83,7 +83,7 @@ coast <- map_data("world", region = c("Ireland", "UK")) |>
 
 p2_dat <- wrecks |>
   filter(!is.na(latitude), !is.na(longitude)) |>
-  mutate(cls = fct_lump_n(classification, 6, other_level = "Other or unknown"))
+  mutate(cls = fct_lump_n(classification, 6, other_level = "Other or unknown", ties.method = "first"))
 
 p2 <- ggplot() +
   geom_polygon(data = coast, aes(long, lat, group = group), fill = "grey92",

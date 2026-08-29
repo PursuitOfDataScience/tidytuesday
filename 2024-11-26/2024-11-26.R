@@ -109,7 +109,7 @@ ggsave("plot2.png", p2, width = 9.6, height = 5.6, dpi = 300, bg = "white")
 p3_dat <- resp |>
   summarise(n = sum(encounter_count), .by = c(citizenship, fiscal_year)) |>
   mutate(total = sum(n), .by = citizenship) |>
-  filter(dense_rank(desc(total)) <= 16) |>
+  filter(citizenship %in% head(unique(citizenship[order(-total)]), 16)) |>
   mutate(citizenship = fct_reorder(str_to_title(citizenship), total))
 
 p3 <- ggplot(p3_dat, aes(n, citizenship, fill = factor(fiscal_year))) +

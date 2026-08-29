@@ -112,7 +112,7 @@ p3_dat <- lang |>
   filter(!is.na(family_name), !is.na(status_label)) |>
   count(family_name, status_label) |>
   mutate(total = sum(n), .by = family_name) |>
-  filter(dense_rank(desc(total)) <= 20) |>
+  filter(family_name %in% head(unique(family_name[order(-total)]), 20)) |>
   mutate(family_name = fct_reorder(family_name, total))
 
 p3 <- ggplot(p3_dat, aes(n, family_name, fill = status_label)) +
@@ -158,7 +158,7 @@ p5_dat <- lang |>
   mutate(cc = str_squish(countries)) |>
   count(cc, status_label) |>
   mutate(total = sum(n), .by = cc) |>
-  filter(dense_rank(desc(total)) <= 22) |>
+  filter(cc %in% head(unique(cc[order(-total)]), 22)) |>
   mutate(cc = fct_reorder(cc, total))
 
 p5 <- ggplot(p5_dat, aes(n, cc, fill = status_label)) +

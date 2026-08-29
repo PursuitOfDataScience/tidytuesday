@@ -61,7 +61,7 @@ nps <- read_csv(
 p1_dat <- nps |>
   count(park, CategoryName) |>
   mutate(total = sum(n), .by = park) |>
-  mutate(cat = fct_lump_n(CategoryName, 8, w = n, other_level = "Other groups"),
+  mutate(cat = fct_lump_n(CategoryName, 8, w = n, other_level = "Other groups", ties.method = "first"),
          park = fct_reorder(park, total)) |>
   summarise(n = sum(n), .by = c(park, cat))
 
@@ -103,7 +103,7 @@ ggsave("plot2.png", p2, width = 9.4, height = 6.2, dpi = 300, bg = "white")
 # ---- Plot 3: abundance, group by group ----------------------------------------
 p3_dat <- nps |>
   filter(!is.na(Abundance), Abundance != "Unknown") |>
-  mutate(cat = fct_lump_n(CategoryName, 10, other_level = "Other groups"),
+  mutate(cat = fct_lump_n(CategoryName, 10, other_level = "Other groups", ties.method = "first"),
          Abundance = factor(Abundance, c("Abundant", "Common", "Occasional",
                                          "Uncommon", "Rare"))) |>
   count(cat, Abundance) |>
@@ -127,7 +127,7 @@ ggsave("plot3.png", p3, width = 9.6, height = 5.8, dpi = 300, bg = "white")
 # ---- Plot 4: evidence behind a record -----------------------------------------
 p4_dat <- nps |>
   filter(Observations > 0 | Vouchers > 0) |>
-  mutate(cat = fct_lump_n(CategoryName, 8, other_level = "Other groups"))
+  mutate(cat = fct_lump_n(CategoryName, 8, other_level = "Other groups", ties.method = "first"))
 
 p4 <- ggplot(p4_dat, aes(Observations + 1, Vouchers + 1)) +
   geom_hex(bins = 40) +

@@ -88,32 +88,40 @@ ggsave("plot1.png", p1, width = 9.4, height = 6.4, dpi = 300, bg = "white")
 
 # ---- Plot 2: the growth forms ---------------------------------------------------
 p2_dat <- palms |>
-  select(palm_subfamily, climbing, acaulescent, erect, stem_armed, leaves_armed,
+  select(climbing, acaulescent, erect, stem_armed, leaves_armed,
          understorey_canopy) |>
-  pivot_longer(-palm_subfamily, names_to = "trait", values_to = "value") |>
+  pivot_longer(everything(), names_to = "trait", values_to = "value") |>
   filter(!is.na(value)) |>
   mutate(trait = factor(trait,
     c("climbing", "acaulescent", "erect", "stem_armed", "leaves_armed",
       "understorey_canopy"),
-    c("Climbing habit", "Acaulescent", "Erect", "Armed stem", "Armed leaves",
-      "Canopy position"))) |>
-  count(trait, value) |>
+    c("Climbing", "Acaulescent", "Erect", "Armed stem", "Armed leaves",
+      "Canopy dweller")),
+    state = case_when(value == "both"          ~ "Both",
+                      str_starts(value, "non-") ~ "No",
+                      value == "understorey"    ~ "No",
+                      TRUE                      ~ "Yes"),
+    state = factor(state, c("Yes", "Both", "No"))) |>
+  count(trait, state) |>
   mutate(share = n / sum(n), .by = trait)
 
-p2 <- ggplot(p2_dat, aes(share, fct_rev(trait), fill = value)) +
-  geom_col(width = 0.72, colour = "white", linewidth = 0.3) +
-  geom_text(aes(label = value), position = position_stack(vjust = 0.5),
-            size = 2.7, colour = "white", fontface = "bold") +
-  scale_fill_viridis_d(option = "viridis", end = 0.9, guide = "none") +
+p2 <- ggplot(p2_dat, aes(share, fct_rev(trait), fill = state)) +
+  geom_col(width = 0.72, colour = "white", linewidth = 0.3,
+           position = position_stack(reverse = TRUE)) +
+  geom_text(aes(label = if_else(share >= 0.1, percent(share, accuracy = 1), "")),
+            position = position_stack(vjust = 0.5, reverse = TRUE),
+            size = 3, colour = "white", fontface = "bold") +
+  scale_fill_viridis_d(option = "viridis", end = 0.85, name = NULL) +
   scale_x_continuous(labels = percent, expand = c(0, 0)) +
+  guides(fill = guide_legend(nrow = 1)) +
   labs(
     title    = "The habits of a palm",
-    subtitle = "Share of species carrying each trait value, where recorded",
+    subtitle = "Share of species carrying each trait, where recorded",
     x = "Share of species", y = NULL, caption = src
   ) +
   theme_tt(grid = "none")
 
-ggsave("plot2.png", p2, width = 9.6, height = 5.2, dpi = 300, bg = "white")
+ggsave("plot2.png", p2, width = 9.6, height = 5.4, dpi = 300, bg = "white")
 
 # ---- Plot 3: the biggest genera --------------------------------------------------
 p3_dat <- palms |>
@@ -165,7 +173,7 @@ p5_dat <- palms |>
   mutate(colour = str_squish(main_fruit_colors)) |>
   count(colour, conspicuousness) |>
   mutate(total = sum(n), .by = colour) |>
-  filter(dense_rank(desc(total)) <= 14) |>
+  filter(colour %in% head(unique(colour[order(-total)]), 14)) |>
   mutate(colour = fct_reorder(colour, total))
 
 p5 <- ggplot(p5_dat, aes(n, colour, fill = conspicuousness)) +

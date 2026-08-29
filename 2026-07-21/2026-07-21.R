@@ -131,7 +131,7 @@ p4_dat <- nde |>
   filter(!is.na(exp_year), exp_year >= 1930, exp_year <= 2026) |>
   count(decade = 10 * (exp_year %/% 10), classification) |>
   mutate(classification = fct_lump_n(classification, 4,
-                                     other_level = "Other classifications")) |>
+                                     other_level = "Other classifications", ties.method = "first")) |>
   summarise(n = sum(n), .by = c(decade, classification))
 
 p4 <- ggplot(p4_dat, aes(decade, n, fill = fct_reorder(classification, n, sum))) +
@@ -155,8 +155,8 @@ p5_dat <- nde |>
   filter(!is.na(country)) |>
   count(country, language) |>
   mutate(total = sum(n), .by = country) |>
-  filter(dense_rank(desc(total)) <= 20) |>
-  mutate(lang = fct_lump_n(language, 4, w = n, other_level = "Other languages"),
+  filter(country %in% head(unique(country[order(-total)]), 20)) |>
+  mutate(lang = fct_lump_n(language, 4, w = n, other_level = "Other languages", ties.method = "first"),
          country = fct_reorder(str_trunc(country, 24), total)) |>
   summarise(n = sum(n), .by = c(country, lang))
 

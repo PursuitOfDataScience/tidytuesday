@@ -84,7 +84,7 @@ ggsave("plot1.png", p1, width = 9.8, height = 6.4, dpi = 300, bg = "white")
 p2_dat <- bb |>
   filter(!is.na(cdr_genre)) |>
   mutate(decade = 10 * (year %/% 10),
-         genre = fct_lump_n(cdr_genre, 8, other_level = "Other genres")) |>
+         genre = fct_lump_n(cdr_genre, 8, other_level = "Other genres", ties.method = "first")) |>
   count(decade, genre) |>
   mutate(share = n / sum(n), .by = decade)
 

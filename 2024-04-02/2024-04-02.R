@@ -165,10 +165,12 @@ ggsave("plot4.png", p4, width = 8.4, height = 5, dpi = 300, bg = paper)
 p5 <- p2_dat |>
   ggplot(aes(x = share, y = "1900", fill = Occupation)) +
   geom_col(width = 0.45, colour = paper, linewidth = 1.2) +
-  geom_text(aes(label = paste0(Occupation, "\n", Percentage, "%")),
+  geom_text(aes(label = if_else(share >= 0.1,
+                                paste0(Occupation, "\n", Percentage, "%"), "")),
             position = position_stack(vjust = 0.5), colour = "white",
-            size = 2.9, fontface = "bold", lineheight = 0.95) +
-  scale_fill_manual(values = dubois, guide = "none") +
+            size = 3.1, fontface = "bold", lineheight = 0.95) +
+  scale_fill_manual(values = dubois, name = NULL) +
+  guides(fill = guide_legend(nrow = 2)) +
   scale_x_continuous(labels = percent, expand = c(0, 0)) +
   labs(
     title    = "The whole graduating class, end to end",
@@ -178,4 +180,4 @@ p5 <- p2_dat |>
   theme_dubois(grid = "none") +
   theme(axis.text.y = element_blank())
 
-ggsave("plot5.png", p5, width = 11, height = 3.6, dpi = 300, bg = paper)
+ggsave("plot5.png", p5, width = 11, height = 4.4, dpi = 300, bg = paper)

@@ -88,8 +88,9 @@ p2 <- ggplot(p2_dat, aes(y = pope)) +
   geom_segment(aes(x = start, xend = coalesce(end, as_date("2026-06-23")),
                    yend = pope, colour = country), linewidth = 2.6,
                lineend = "round") +
-  geom_text(aes(x = start, label = paste0(encyclicals, " encyclicals")),
-            hjust = -0.05, size = 3, colour = "grey30") +
+  geom_text(aes(x = start, label = paste0(encyclicals, " encyclicals"),
+                hjust = if_else(start > as_date("1975-01-01"), 1.05, -0.05)),
+            size = 3, colour = "grey30") +
   scale_colour_viridis_d(option = "mako", direction = -1, end = 0.9, name = NULL) +
   scale_x_date(date_breaks = "20 years", date_labels = "%Y") +
   guides(colour = guide_legend(nrow = 1)) +

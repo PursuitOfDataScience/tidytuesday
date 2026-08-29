@@ -132,7 +132,8 @@ p4_dat <- mod |>
   count(cmp, rf) |>
   mutate(ctot = sum(n), .by = cmp) |>
   mutate(rtot = sum(n), .by = rf) |>
-  filter(dense_rank(desc(ctot)) <= 12, dense_rank(desc(rtot)) <= 8) |>
+  filter(cmp %in% head(unique(cmp[order(-ctot)]), 12),
+         rf  %in% head(unique(rf[order(-rtot)]), 8)) |>
   mutate(cmp = fct_reorder(cmp, ctot), rf = fct_reorder(rf, -rtot))
 
 p4 <- ggplot(p4_dat, aes(rf, cmp, fill = n)) +

@@ -65,7 +65,7 @@ songs <- songs |>
 p1_dat <- songs |>
   count(artist, entered_top_30_in) |>
   mutate(total = sum(n), .by = artist) |>
-  filter(dense_rank(desc(total)) <= 22) |>
+  filter(artist %in% head(unique(artist[order(-total)]), 22)) |>
   mutate(artist = fct_reorder(artist, total))
 
 p1 <- ggplot(p1_dat, aes(n, artist, fill = factor(entered_top_30_in))) +

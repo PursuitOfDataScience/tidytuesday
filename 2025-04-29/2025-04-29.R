@@ -77,18 +77,26 @@ ggsave("plot1.png", p1, width = 8.6, height = 6.4, dpi = 300, bg = "white")
 
 # ---- Plot 2: the conference timetable -----------------------------------------
 p2_dat <- user |>
-  count(date, room, session) |>
-  mutate(room = fct_reorder(room, n, sum))
+  mutate(kind = case_when(
+    session %in% c("Virtual", "Virtual Lightning") ~ "Virtual",
+    session == "Poster"                            ~ "Poster",
+    session == "Lightning"                         ~ "Lightning",
+    session == "Tutorial"                          ~ "Tutorial",
+    TRUE                                           ~ "Regular talk")) |>
+  count(date, room, kind) |>
+  mutate(room = fct_reorder(room, n, sum),
+         kind = factor(kind, c("Regular talk", "Lightning", "Poster",
+                               "Tutorial", "Virtual")))
 
-p2 <- ggplot(p2_dat, aes(n, room, fill = session)) +
+p2 <- ggplot(p2_dat, aes(n, room, fill = kind)) +
   geom_col(width = 0.74) +
   facet_wrap(~format(date, "%a %d %b"), ncol = 1, scales = "free_y") +
   scale_fill_viridis_d(option = "turbo", end = 0.94, name = NULL) +
   scale_x_continuous(expand = expansion(c(0, 0.05))) +
-  guides(fill = guide_legend(nrow = 4)) +
+  guides(fill = guide_legend(nrow = 1)) +
   labs(
     title    = "Where and when useR! happens",
-    subtitle = "Contributions by day, room and session",
+    subtitle = "Contributions by day, room and kind of session",
     x = "Contributions", y = NULL, caption = src
   ) +
   theme_tt(grid = "x")
@@ -122,7 +130,7 @@ ggsave("plot3.png", p3, width = 8.6, height = 6.6, dpi = 300, bg = "white")
 # ---- Plot 4: how long the abstracts run ----------------------------------------
 p4_dat <- user |>
   mutate(words = str_count(content, "\\S+"),
-         session = fct_lump_n(session, 8, other_level = "Other sessions")) |>
+         session = fct_lump_n(session, 8, other_level = "Other sessions", ties.method = "first")) |>
   mutate(session = fct_reorder(session, words, median))
 
 p4 <- ggplot(p4_dat, aes(words, session, fill = session)) +

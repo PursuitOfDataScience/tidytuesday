@@ -77,7 +77,7 @@ ggsave("plot1.png", p1, width = 9.4, height = 5.2, dpi = 300, bg = "white")
 p2_dat <- co |>
   count(legal_nature, company_size) |>
   mutate(total = sum(n), .by = legal_nature) |>
-  filter(dense_rank(desc(total)) <= 14) |>
+  filter(legal_nature %in% head(unique(legal_nature[order(-total)]), 14)) |>
   mutate(legal_nature = fct_reorder(str_trunc(legal_nature, 42), total))
 
 p2 <- ggplot(p2_dat, aes(n, legal_nature, fill = company_size)) +

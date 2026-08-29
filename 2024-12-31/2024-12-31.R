@@ -92,7 +92,7 @@ p2_dat <- rest |>
   filter(!is.na(city)) |>
   count(city, rank) |>
   mutate(total = sum(n), .by = city) |>
-  filter(dense_rank(desc(total)) <= 20) |>
+  filter(city %in% head(unique(city[order(-total)]), 20)) |>
   mutate(city = fct_reorder(str_trunc(city, 30), total),
          rank = factor(rank, c("Winner", "Nominee", "Semifinalist")))
 

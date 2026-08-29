@@ -124,8 +124,9 @@ p4_dat <- sep |>
 
 p4 <- ggplot(p4_dat, aes(n, title, fill = sex)) +
   geom_col(width = 0.72) +
-  geom_text(aes(label = comma(total), x = total), hjust = -0.2, size = 3.1,
-            colour = "grey35", check_overlap = TRUE) +
+  geom_text(data = ~distinct(.x, title, total),
+            aes(x = total, y = title, label = comma(total)), inherit.aes = FALSE,
+            hjust = -0.2, size = 3.1, colour = "grey35") +
   scale_fill_manual(values = c(Men = calm, Women = move), name = NULL) +
   scale_x_continuous(labels = comma, expand = expansion(c(0, 0.12))) +
   labs(

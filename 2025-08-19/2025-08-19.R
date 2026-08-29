@@ -95,9 +95,9 @@ p2 <- ggplot(p2_dat, aes(edition, n, colour = status)) +
     subtitle = "Summits listed as Munros and as Munro Tops in each edition of the tables",
     x = NULL, y = "Summits", caption = src
   ) +
-  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+  theme(axis.text.x = element_text(angle = 45, hjust = 1, size = rel(0.85)))
 
-ggsave("plot2.png", p2, width = 9.2, height = 5.4, dpi = 300, bg = "white")
+ggsave("plot2.png", p2, width = 10.4, height = 5.4, dpi = 300, bg = "white")
 
 # ---- Plot 3: which summits changed status ---------------------------------------
 p3_dat <- munros |>
@@ -109,7 +109,7 @@ p3_dat <- munros |>
          Name = fct_reorder(Name, Height_m))
 
 p3 <- p3_dat |>
-  filter(dense_rank(desc(Height_m)) <= 30) |>
+  filter(Name %in% head(unique(Name[order(-Height_m)]), 30)) |>
   ggplot(aes(factor(edition), Name, fill = status)) +
   geom_tile(colour = "white", linewidth = 0.7) +
   scale_fill_manual(values = c(Munro = heather, `Munro Top` = moss),

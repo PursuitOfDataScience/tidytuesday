@@ -84,7 +84,7 @@ ggsave("plot1.png", p1, width = 9.4, height = 5.6, dpi = 300, bg = "white")
 # ---- Plot 2: which flavour of regime -----------------------------------------
 p2_dat <- dd |>
   filter(!is.na(regime_category), regime_category != "NA") |>
-  mutate(cat = fct_lump_n(regime_category, 9, other_level = "Other categories")) |>
+  mutate(cat = fct_lump_n(regime_category, 9, other_level = "Other categories", ties.method = "first")) |>
   count(year, cat) |>
   mutate(share = n / sum(n), .by = year)
 

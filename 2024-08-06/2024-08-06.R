@@ -90,7 +90,7 @@ p2_dat <- oly |>
   distinct(year, season, event, noc, medal) |>
   count(noc, medal) |>
   mutate(total = sum(n), .by = noc) |>
-  filter(dense_rank(desc(total)) <= 22) |>
+  filter(noc %in% head(unique(noc[order(-total)]), 22)) |>
   mutate(medal = factor(medal, c("Gold", "Silver", "Bronze")),
          noc = fct_reorder(noc, total))
 

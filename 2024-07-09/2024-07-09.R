@@ -152,7 +152,7 @@ p5_dat <- drob |>
   mutate(pkg = if_else(pkgs %in% top_pkgs, pkgs, "other")) |>
   count(contents, pkg) |>
   mutate(share = n / sum(n), total = sum(n), .by = contents) |>
-  filter(dense_rank(desc(total)) <= 40)
+  filter(contents %in% head(unique(contents[order(-total)]), 40))
 
 p5 <- ggplot(p5_dat, aes(share, fct_reorder(contents, total), fill = pkg)) +
   geom_col(width = 0.85) +

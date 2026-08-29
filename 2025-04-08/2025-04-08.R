@@ -64,12 +64,18 @@ p1_dat <- care |>
   pivot_longer(c(states, missing), names_to = "kind", values_to = "n") |>
   mutate(kind = factor(kind, c("states", "missing"),
                        c("Score reported", "No score")),
-         measure_id = fct_reorder(measure_id, n * (kind == "Score reported"), sum))
+         measure_id = fct_reorder(measure_id, n * (kind == "Score reported"), sum),
+         condition = recode(condition,
+           "Cataract surgery outcome"            = "Cataract",
+           "Colonoscopy care"                    = "Colonoscopy",
+           "Electronic Clinical Quality Measure" = "eCQM",
+           "Emergency Department"                = "Emergency",
+           "Healthcare Personnel Vaccination"    = "Vaccination",
+           "Sepsis Care"                         = "Sepsis"))
 
 p1 <- ggplot(p1_dat, aes(n, measure_id, fill = kind)) +
   geom_col(width = 0.7) +
-  facet_grid(rows = vars(condition), scales = "free_y", space = "free_y",
-             labeller = labeller(condition = \(x) str_wrap(x, 16))) +
+  facet_grid(rows = vars(condition), scales = "free_y", space = "free_y") +
   scale_fill_manual(values = c(`Score reported` = scrub, `No score` = "grey80"),
                     name = NULL) +
   scale_x_continuous(expand = c(0, 0)) +
@@ -158,21 +164,27 @@ p5_dat <- care |>
   select(state, measure_id, score) |>
   pivot_wider(names_from = measure_id, values_from = score) |>
   drop_na(OP_18b, SEP_1)
+p5_lab <- p5_dat |>
+  filter(rank(-OP_18b, ties.method = "first") <= 4 |
+         rank( OP_18b, ties.method = "first") <= 4 |
+         rank(-SEP_1,  ties.method = "first") <= 4 |
+         rank( SEP_1,  ties.method = "first") <= 4)
 
 p5 <- ggplot(p5_dat, aes(OP_18b, SEP_1)) +
   geom_smooth(method = "lm", formula = y ~ x, colour = "grey35", fill = "grey88",
               linewidth = 0.8) +
   geom_point(aes(colour = IMM_3), size = 3.2) +
-  geom_text_repel(aes(label = state), size = 2.9, colour = "grey20",
-                  bg.color = "white", bg.r = 0.12, box.padding = 0.4, force = 4,
-                  seed = 3, max.overlaps = 22, segment.colour = "grey65") +
+  geom_text_repel(data = p5_lab, aes(label = state), size = 3.1, colour = "grey20",
+                  bg.color = "white", bg.r = 0.14, box.padding = 0.6, force = 12,
+                  seed = 3, max.overlaps = Inf, min.segment.length = 0.1,
+                  segment.colour = "grey65") +
   scale_colour_viridis_c(option = "viridis", direction = -1,
                          guide = cbar("Healthcare staff flu vaccination (%)")) +
   scale_x_continuous(labels = label_number(suffix = " min")) +
   scale_y_continuous(labels = label_percent(scale = 1)) +
   labs(
     title    = "Waiting time against sepsis-care compliance",
-    subtitle = "Each point is a state or territory",
+    subtitle = "Each point is a state or territory; only the extremes are named",
     x = "Median minutes in the emergency department",
     y = "Sepsis care bundle completed", caption = src
   )

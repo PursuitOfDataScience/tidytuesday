@@ -153,7 +153,7 @@ p5_dat <- att |>
   filter(!is.na(iso_country_code)) |>
   count(iso_country_code, verdict) |>
   mutate(total = sum(n), .by = iso_country_code) |>
-  filter(dense_rank(desc(total)) <= 22) |>
+  filter(iso_country_code %in% head(unique(iso_country_code[order(-total)]), 22)) |>
   mutate(iso_country_code = fct_reorder(iso_country_code, total))
 
 p5 <- ggplot(p5_dat, aes(n, iso_country_code, fill = verdict)) +

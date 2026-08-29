@@ -67,7 +67,7 @@ picks_long <- picks |>
 # ---- Plot 1: what the crowd believed in 2024 ---------------------------------
 p1_dat <- picks_long |>
   mutate(score = sum(pct), .by = TEAM) |>
-  filter(dense_rank(desc(score)) <= 28)
+  filter(TEAM %in% head(unique(TEAM[order(-score)]), 28))
 
 p1 <- ggplot(p1_dat, aes(round, fct_reorder(TEAM, score), fill = pct)) +
   geom_tile(colour = "white", linewidth = 0.7) +
@@ -89,7 +89,7 @@ ggsave("plot1.png", p1, width = 9.2, height = 7.4, dpi = 300, bg = "white")
 # ---- Plot 2: the collapse of belief ------------------------------------------
 p2_dat <- picks_long |>
   mutate(score = sum(pct), .by = TEAM) |>
-  mutate(highlight = dense_rank(desc(score)) <= 6)
+  mutate(highlight = TEAM %in% head(unique(TEAM[order(-score)]), 6))
 
 p2 <- ggplot(p2_dat, aes(round, pct, group = TEAM)) +
   geom_line(data = filter(p2_dat, !highlight), colour = "grey86", linewidth = 0.5) +

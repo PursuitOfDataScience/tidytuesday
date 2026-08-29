@@ -102,7 +102,7 @@ p3_dat <- prizes |>
   filter(!degree_institution %in% c("unknown", "none")) |>
   count(degree_institution, person_role) |>
   mutate(total = sum(n), .by = degree_institution) |>
-  filter(dense_rank(desc(total)) <= 20) |>
+  filter(degree_institution %in% head(unique(degree_institution[order(-total)]), 20)) |>
   mutate(degree_institution = fct_reorder(str_trunc(degree_institution, 34), total))
 
 p3 <- ggplot(p3_dat, aes(n, degree_institution, fill = person_role)) +
@@ -161,4 +161,4 @@ p5 <- ggplot(p5_dat, aes(listings, name)) +
   ) +
   theme_tt(grid = "x")
 
-ggsave("plot5.png", p5, width = 9, height = 6.6, dpi = 300, bg = "white")
+ggsave("plot5.png", p5, width = 9, height = 8, dpi = 300, bg = "white")

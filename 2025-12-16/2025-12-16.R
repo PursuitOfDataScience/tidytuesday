@@ -87,9 +87,9 @@ ggsave("plot1.png", p1, width = 10.4, height = 6.6, dpi = 300, bg = "white")
 p2_dat <- rb |>
   count(country, lane_type) |>
   mutate(total = sum(n), .by = country) |>
-  filter(dense_rank(desc(total)) <= 20) |>
+  filter(country %in% head(unique(country[order(-total)]), 20)) |>
   mutate(country = fct_reorder(str_trunc(country, 26), total),
-         lane_type = fct_lump_n(lane_type, 5, w = n, other_level = "Other"))
+         lane_type = fct_lump_n(lane_type, 5, w = n, other_level = "Other", ties.method = "first"))
 
 p2 <- ggplot(p2_dat, aes(n, country, fill = lane_type)) +
   geom_col(width = 0.72) +

@@ -85,14 +85,20 @@ ggsave("plot1.png", p1, width = 9.4, height = 5.4, dpi = 300, bg = "white")
 
 # ---- Plot 2: does the snowman predict the summer? ------------------------------------
 p2_dat <- s |> filter(!is.na(duration))
+p2_lab <- p2_dat |>
+  filter(rank(-duration, ties.method = "first") <= 4 |
+         rank( duration, ties.method = "first") <= 4 |
+         rank(-tre200m0, ties.method = "first") <= 3 |
+         rank( tre200m0, ties.method = "first") <= 3)
 
 p2 <- ggplot(p2_dat, aes(duration, tre200m0)) +
   geom_smooth(method = "lm", formula = y ~ x, colour = alp, fill = "grey88",
               linewidth = 0.9) +
   geom_point(aes(colour = year, size = sre000m0), alpha = 0.9) +
-  geom_text_repel(aes(label = year), size = 2.7, colour = "grey25",
-                  bg.color = "white", bg.r = 0.12, box.padding = 0.4, force = 4,
-                  seed = 4, max.overlaps = 16, segment.colour = "grey70") +
+  geom_text_repel(data = p2_lab, aes(label = year), size = 3.1, colour = "grey20",
+                  bg.color = "white", bg.r = 0.14, box.padding = 0.6, force = 12,
+                  seed = 4, max.overlaps = Inf, min.segment.length = 0.1,
+                  segment.colour = "grey70") +
   scale_colour_viridis_c(option = "inferno", direction = -1, end = 0.9,
                          guide = cbar("Year")) +
   scale_size_area(max_size = 6, labels = label_number(suffix = " h"),
@@ -101,7 +107,7 @@ p2 <- ggplot(p2_dat, aes(duration, tre200m0)) +
   scale_y_continuous(labels = label_number(suffix = "°C")) +
   labs(
     title    = "The Boeoegg is a poor forecaster",
-    subtitle = "Mean summer temperature in Zurich against the burning time",
+    subtitle = "Mean summer temperature in Zurich against the burning time;\nonly the extreme years are named",
     x = "Minutes to explode", y = "Mean summer temperature", caption = src
   )
 

@@ -57,7 +57,7 @@ af <- read_csv(
   show_col_types = FALSE
 ) |>
   mutate(family = fct_lump_n(family, 7, w = native_speakers,
-                             other_level = "Other families"))
+                             other_level = "Other families", ties.method = "first"))
 
 # ---- Plot 1: the biggest languages ------------------------------------------------
 p1_dat <- af |>
@@ -156,6 +156,8 @@ p5_dat <- af |>
   summarise(countries = n_distinct(country), speakers = sum(native_speakers),
             family = family[which.max(native_speakers)], .by = language) |>
   filter(countries >= 3) |>
+  arrange(desc(countries), desc(speakers)) |>
+  slice_head(n = 24) |>
   mutate(language = fct_reorder(str_trunc(language, 26), countries))
 
 p5 <- ggplot(p5_dat, aes(countries, language)) +
@@ -168,10 +170,11 @@ p5 <- ggplot(p5_dat, aes(countries, language)) +
   scale_x_continuous(breaks = pretty_breaks(6), expand = expansion(c(0, 0.07))) +
   guides(colour = guide_legend(nrow = 2)) +
   labs(
-    title    = "Languages spoken in three or more countries",
-    subtitle = "Countries in which the language is listed",
+    title    = "The languages that travel furthest",
+    subtitle = "The 24 languages listed in the most countries",
     x = "Countries", y = NULL, caption = src
   ) +
-  theme_tt(grid = "x")
+  theme_tt(grid = "x") +
+  theme(legend.box = "horizontal")
 
-ggsave("plot5.png", p5, width = 9.4, height = 6.6, dpi = 300, bg = "white")
+ggsave("plot5.png", p5, width = 10.2, height = 7.4, dpi = 300, bg = "white")

@@ -70,7 +70,7 @@ ypal <- c(`2020` = leaf, `2021` = soil)
 p1_dat <- harvest |>
   summarise(kg = sum(weight) / 1000, .by = c(vegetable, season)) |>
   mutate(total = sum(kg), .by = vegetable) |>
-  filter(dense_rank(desc(total)) <= 20) |>
+  filter(vegetable %in% head(unique(vegetable[order(-total)]), 20)) |>
   mutate(vegetable = fct_reorder(vegetable, total))
 
 p1 <- ggplot(p1_dat, aes(kg, vegetable, fill = season)) +
@@ -113,7 +113,7 @@ p3_dat <- harvest |>
   mutate(month = month(date, label = TRUE)) |>
   summarise(kg = sum(weight) / 1000, .by = c(vegetable, month)) |>
   mutate(total = sum(kg), .by = vegetable) |>
-  filter(dense_rank(desc(total)) <= 20)
+  filter(vegetable %in% head(unique(vegetable[order(-total)]), 20))
 
 p3 <- ggplot(p3_dat, aes(month, fct_reorder(vegetable, total), fill = kg)) +
   geom_tile(colour = "white", linewidth = 0.8) +
@@ -165,7 +165,8 @@ p5_dat <- spending |>
 
 p5 <- ggplot(p5_dat, aes(spend, brand, fill = season)) +
   geom_col(width = 0.7) +
-  geom_text(aes(label = packets), position = position_stack(vjust = 0.5),
+  geom_text(aes(label = if_else(spend >= 0.05 * max(total), as.character(packets), "")),
+            position = position_stack(vjust = 0.5),
             colour = "white", size = 3, fontface = "bold") +
   scale_fill_manual(values = ypal, name = NULL) +
   scale_x_continuous(labels = label_dollar(), expand = expansion(c(0, 0.05))) +

@@ -153,8 +153,8 @@ p5_dat <- rep |>
   filter(!is.na(outcome), !is.na(brand), brand != "Unknown/n.a.") |>
   count(brand, country) |>
   mutate(total = sum(n), .by = brand) |>
-  filter(dense_rank(desc(total)) <= 18) |>
-  mutate(country = fct_lump_n(country, 6, w = n, other_level = "Elsewhere"),
+  filter(brand %in% head(unique(brand[order(-total)]), 18)) |>
+  mutate(country = fct_lump_n(country, 6, w = n, other_level = "Elsewhere", ties.method = "first"),
          brand = fct_reorder(brand, total)) |>
   summarise(n = sum(n), .by = c(brand, country))
 

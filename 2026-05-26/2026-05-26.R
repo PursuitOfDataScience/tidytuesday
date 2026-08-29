@@ -179,7 +179,7 @@ p5_dat <- en |>
   summarise(across(where(is.numeric), \(x) mean(!is.na(x))), .by = year) |>
   pivot_longer(-year, names_to = "field", values_to = "coverage") |>
   mutate(mean_cov = mean(coverage), .by = field) |>
-  filter(dense_rank(desc(mean_cov)) <= 26) |>
+  filter(field %in% head(unique(field[order(-mean_cov)]), 26)) |>
   mutate(field = fct_reorder(str_trunc(str_replace_all(field, "_", " "), 40),
                              mean_cov))
 

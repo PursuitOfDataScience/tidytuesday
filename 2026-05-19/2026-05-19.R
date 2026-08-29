@@ -135,7 +135,7 @@ p4_dat <- cover |>
   filter(current_up_to == max(current_up_to)) |>
   count(document_type, region_id, wt = 1) |>
   mutate(total = sum(n), .by = document_type) |>
-  filter(dense_rank(desc(total)) <= 18) |>
+  filter(document_type %in% head(unique(document_type[order(-total)]), 18)) |>
   mutate(document_type = fct_reorder(str_replace_all(document_type, "-", " "),
                                      total))
 

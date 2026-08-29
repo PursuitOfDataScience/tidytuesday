@@ -168,4 +168,4 @@ p5 <- ggplot(p5_dat, aes(y = make)) +
   ) +
   theme_tt(grid = "x")
 
-ggsave("plot5.png", p5, width = 9, height = 6, dpi = 300, bg = "white")
+ggsave("plot5.png", p5, width = 9, height = 7.8, dpi = 300, bg = "white")

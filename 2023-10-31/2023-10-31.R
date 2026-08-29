@@ -127,7 +127,7 @@ ggsave("plot3.png", p3, width = 7.6, height = 7.4, dpi = 300, bg = "#14161C")
 
 # ---- Plot 4: who writes the ghost stories ------------------------------------
 p4_dat <- horror |>
-  mutate(author = fct_lump_n(author, 6, other_level = "12 other bylines")) |>
+  mutate(author = fct_lump_n(author, 6, other_level = "12 other bylines", ties.method = "first")) |>
   count(author, verdict) |>
   mutate(total = sum(n), .by = author) |>
   mutate(author = fct_reorder(author, total))

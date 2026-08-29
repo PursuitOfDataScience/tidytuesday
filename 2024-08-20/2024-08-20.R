@@ -115,19 +115,26 @@ ggsave("plot2.png", p2, width = 9.6, height = 6, dpi = 300, bg = "white")
 
 # ---- Plot 3: monarch against consort -----------------------------------------
 p3_dat <- mar |> filter(!is.na(k_age), !is.na(c_age))
+p3_lab <- p3_dat |>
+  mutate(gap = k_age - c_age) |>
+  filter(rank(-gap,   ties.method = "first") <= 4 |
+         rank( gap,   ties.method = "first") <= 3 |
+         rank(-k_age, ties.method = "first") <= 3 |
+         rank( c_age, ties.method = "first") <= 3)
 
 p3 <- ggplot(p3_dat, aes(c_age, k_age)) +
   geom_abline(slope = 1, colour = "grey75", linetype = "22") +
   geom_point(aes(colour = year), size = 3, alpha = 0.9) +
-  geom_text_repel(aes(label = king), size = 2.7, colour = "grey25",
-                  bg.color = "white", bg.r = 0.12, box.padding = 0.4, force = 4,
-                  seed = 6, max.overlaps = 18, segment.colour = "grey70") +
+  geom_text_repel(data = p3_lab, aes(label = king), size = 3, colour = "grey20",
+                  bg.color = "white", bg.r = 0.14, box.padding = 0.6, force = 12,
+                  seed = 6, max.overlaps = Inf, min.segment.length = 0.1,
+                  segment.colour = "grey70") +
   scale_colour_viridis_c(option = "magma", direction = -1, end = 0.9,
                          guide = cbar("Year of marriage")) +
   coord_equal() +
   labs(
     title    = "Almost every point sits above the line",
-    subtitle = "Monarch's age against consort's age; the dashed line is equal ages",
+    subtitle = "Monarch's age against consort's age; the dashed line is equal ages.\nOnly the extreme pairings are named",
     x = "Consort's age", y = "Monarch's age", caption = src
   )
 

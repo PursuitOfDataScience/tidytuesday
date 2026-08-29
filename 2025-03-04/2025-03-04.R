@@ -56,7 +56,7 @@ lb <- read_csv(
   show_col_types = FALSE
 ) |>
   mutate(stay = as.numeric(outcome_date - intake_date),
-         type = fct_lump_n(animal_type, 6, other_level = "other"))
+         type = fct_lump_n(animal_type, 6, other_level = "other", ties.method = "first"))
 
 # ---- Plot 1: who comes through the door --------------------------------------
 p1 <- lb |>
@@ -81,7 +81,7 @@ p2_dat <- lb |>
   count(type, outcome_type) |>
   mutate(share = n / sum(n), .by = type) |>
   mutate(outcome_type = fct_lump_n(outcome_type, 7, w = n,
-                                   other_level = "other outcomes")) |>
+                                   other_level = "other outcomes", ties.method = "first")) |>
   summarise(share = sum(share), .by = c(type, outcome_type)) |>
   mutate(outcome_type = fct_reorder(outcome_type, share, sum))
 
@@ -102,7 +102,7 @@ ggsave("plot2.png", p2, width = 9.6, height = 5.6, dpi = 300, bg = "white")
 # ---- Plot 3: how long they stay ------------------------------------------------
 p3_dat <- lb |>
   filter(!is.na(stay), stay >= 0, stay <= 120, !is.na(outcome_type)) |>
-  mutate(outcome_type = fct_lump_n(outcome_type, 6, other_level = "other")) |>
+  mutate(outcome_type = fct_lump_n(outcome_type, 6, other_level = "other", ties.method = "first")) |>
   mutate(outcome_type = fct_reorder(outcome_type, stay, median))
 
 p3 <- ggplot(p3_dat, aes(stay + 0.5, outcome_type, fill = after_stat(x))) +
@@ -148,7 +148,7 @@ p5_dat <- lb |>
   count(animal_type, primary_color) |>
   mutate(share = n / sum(n), .by = animal_type) |>
   mutate(tot = sum(n), .by = primary_color) |>
-  filter(dense_rank(desc(tot)) <= 16) |>
+  filter(primary_color %in% head(unique(primary_color[order(-tot)]), 16)) |>
   mutate(primary_color = fct_reorder(str_squish(primary_color), tot))
 
 p5 <- ggplot(p5_dat, aes(share, primary_color, fill = animal_type)) +

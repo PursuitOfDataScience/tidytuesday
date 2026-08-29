@@ -145,7 +145,7 @@ behaviours <- c(feeding = "Feeding", sitting_on_water = "Sitting on water",
 
 p4_dat <- birds |>
   filter(!is.na(species_common_name)) |>
-  mutate(sp = fct_lump_n(species_common_name, 12, other_level = "Other species")) |>
+  mutate(sp = fct_lump_n(species_common_name, 12, other_level = "Other species", ties.method = "first")) |>
   select(sp, all_of(names(behaviours))) |>
   pivot_longer(-sp, names_to = "behaviour", values_to = "yes") |>
   filter(!is.na(yes)) |>
@@ -173,7 +173,7 @@ p5_dat <- ships |>
   mutate(year = year(date)) |>
   count(year, observer) |>
   mutate(total = sum(n), .by = observer) |>
-  mutate(observer = fct_lump_n(observer, 8, w = n, other_level = "Other observers")) |>
+  mutate(observer = fct_lump_n(observer, 8, w = n, other_level = "Other observers", ties.method = "first")) |>
   summarise(n = sum(n), .by = c(year, observer))
 
 p5 <- ggplot(p5_dat, aes(year, n, fill = fct_reorder(observer, n, sum))) +
